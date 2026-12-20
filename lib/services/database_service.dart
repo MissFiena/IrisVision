@@ -83,7 +83,7 @@ class DatabaseService {
   static final DatabaseService instance = DatabaseService._();
 
   static const String _fileName = 'irisvision.db';
-  static const int _version = 3; // v2: user_settings.tutorial_seen, v3: istilah akademik
+  static const int _version = 4; // v2: tutorial_seen, v3: istilah akademik, v4: label halangan model custom
 
   Database? _db;
   bool get isReady => _db != null;
@@ -216,6 +216,18 @@ class DatabaseService {
     if (oldVersion < 3) {
       final b = db.batch();
       _createAcademic(b);
+      await b.commit(noResult: true);
+    }
+    if (oldVersion < 4) {
+      // model custom merged_v3: tambah label halangan baru (drain, rock, stairs)
+      final b = db.batch();
+      for (final l in _kCampusSeed) {
+        b.insert(
+          'object_labels',
+          {'category_id': _kCampusCategory, 'model_source': 'campus', 'model_key': l.$1, 'name_bm': l.$2, 'name_en': l.$3},
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+      }
       await b.commit(noResult: true);
     }
   }
@@ -487,6 +499,10 @@ const List<(String, String, String)> _kCampusSeed = [
   ('couch', 'Sofa', 'Couch'),
   ('opened door', 'Pintu terbuka', 'Opened door'),
   ('pole', 'Tiang', 'Pole'),
+  // halangan laluan, model custom merged_v3
+  ('drain', 'Longkang', 'Drain'),
+  ('rock', 'Batu', 'Rock'),
+  ('stairs', 'Tangga', 'Stairs'),
 ];
 
 // ============================ ISTILAH AKADEMIK ============================

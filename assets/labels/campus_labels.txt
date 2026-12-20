@@ -1,10 +1,25 @@
-Door 
-Cabinet Door 
-Refrigerator Door 
-Window 
-Chair 
-Table 
-Cabinet 
-Couch 
-Opened Door 
-Pole
+door
+drain
+pole
+rock
+stairs
+person
+bicycle
+car
+motorcycle
+bus
+bench
+cat
+dog
+backpack
+bottle
+chair
+potted plant
+dining table
+laptop
+mouse
+keyboard
+cell phone
+book
+clock
+scissors
