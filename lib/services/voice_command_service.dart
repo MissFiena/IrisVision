@@ -58,6 +58,13 @@ class VoiceCommandService {
 
   Completer<void>? _done;
   String? _lastError;
+  bool _cancelRequested = false;
+
+  /// Berapa lama app tunggu pengguna MULA bercakap (ubah di sini sahaja).
+  static const Duration kWaitForSpeech = Duration(seconds: 10);
+
+  /// Senyap selama ini SELEPAS pengguna bercakap = arahan tamat.
+  static const Duration kEndSilence = Duration(seconds: 2);
 
   /// Mula enjin (minta kebenaran mikrofon kali pertama).
   /// false = tiada kebenaran / telefon tiada enjin suara.
@@ -99,37 +106,64 @@ class VoiceCommandService {
     var words = '';
     var alternates = <String>[];
     var finished = false;
-    _lastError = null;
-    _done = Completer<void>();
+    _cancelRequested = false;
 
     final bm = AppSettings.instance.isBm;
-    await _stt.listen(
-      onResult: (SpeechRecognitionResult r) {
-        words = r.recognizedWords;
-        // N-best: simpan semua tekaan enjin (tekaan terbaik dahulu)
-        alternates = r.alternates
-            .map((a) => a.recognizedWords)
-            .where((s) => s.trim().isNotEmpty)
-            .toList();
-        onPartial?.call(words);
-        if (r.finalResult) {
-          finished = true;
-          _complete();
-        }
-      },
-      listenOptions: SpeechListenOptions(
-        localeId: bm ? _bmLocale : _enLocale,
-        listenFor: const Duration(seconds: 8),
-        pauseFor: const Duration(seconds: 3),
-        partialResults: true,
-        cancelOnError: true,
-        listenMode: ListenMode.confirmation, // ayat pendek
-      ),
-    );
 
-    // tunggu keputusan akhir, ralat, atau tamat masa
-    await _done!.future.timeout(const Duration(seconds: 10), onTimeout: () {});
-    if (_stt.isListening) await _stt.stop();
+    // Android boleh tutup mic sendiri selepas beberapa saat senyap.
+    // Kalau pengguna belum bercakap dan masa tunggu masih ada, mic dibuka
+    // semula (paling banyak 3 kali).
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final remaining = kWaitForSpeech - sw.elapsed;
+      if (remaining < const Duration(seconds: 1)) break;
+
+      _lastError = null;
+      final done = Completer<void>();
+      _done = done;
+      var heardSomething = false;
+
+      await _stt.listen(
+        onResult: (SpeechRecognitionResult r) {
+          words = r.recognizedWords;
+          // N-best: simpan semua tekaan enjin (tekaan terbaik dahulu)
+          alternates = r.alternates
+              .map((a) => a.recognizedWords)
+              .where((s) => s.trim().isNotEmpty)
+              .toList();
+          onPartial?.call(words);
+          if (words.trim().isNotEmpty && !heardSomething) {
+            heardSomething = true;
+            // dah mula bercakap: tunggu senyap pendek sahaja
+            try {
+              _stt.changePauseFor(kEndSilence);
+            } catch (_) {}
+          }
+          if (r.finalResult) {
+            finished = true;
+            if (!done.isCompleted) done.complete();
+          }
+        },
+        listenOptions: SpeechListenOptions(
+          localeId: bm ? _bmLocale : _enLocale,
+          listenFor: remaining + const Duration(seconds: 6),
+          pauseFor: remaining,
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.confirmation, // ayat pendek
+        ),
+      );
+
+      // tunggu keputusan akhir, ralat, atau tamat masa
+      await done.future.timeout(remaining + const Duration(seconds: 8), onTimeout: () {});
+      if (_stt.isListening) await _stt.stop();
+
+      if (_cancelRequested || words.trim().isNotEmpty) break;
+      // Ralat lain (contoh: internet) tidak akan selesai dengan cuba semula
+      const silence = {'error_speech_timeout', 'error_no_match'};
+      if (_lastError != null && !silence.contains(_lastError)) break;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (_cancelRequested) break;
+    }
     sw.stop();
 
     if (words.trim().isEmpty) {
@@ -145,6 +179,7 @@ class VoiceCommandService {
   }
 
   Future<void> cancel() async {
+    _cancelRequested = true;
     try {
       await _stt.cancel();
     } catch (_) {}
@@ -154,7 +189,11 @@ class VoiceCommandService {
   void _onStatus(String status) {
     // 'done' / 'notListening' = enjin berhenti mendengar
     if (status == 'done' || status == 'notListening') {
-      Future.delayed(const Duration(milliseconds: 300), _complete);
+      // simpan sesi semasa, supaya tak tersalah tutup sesi seterusnya
+      final d = _done;
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (d != null && !d.isCompleted) d.complete();
+      });
     }
   }
 

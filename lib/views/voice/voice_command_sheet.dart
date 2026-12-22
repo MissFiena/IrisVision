@@ -58,9 +58,9 @@ class _VoiceSheetState extends State<_VoiceSheet> with SingleTickerProviderState
     // Sebut "Ya?" DAHULU dan tunggu habis, supaya suara tak didengar sebagai arahan
     await _tts.stop();
     if (_tts.screenReaderOn) {
-      // TalkBack yang sebut. Tunggu dia habis, kemudian GETAR = mula cakap.
-      _tts.announce('Ya? Cakap selepas getaran.', 'Yes? Speak after the vibration.', remember: false);
-      await Future<void>.delayed(const Duration(milliseconds: 2800));
+      // TalkBack baca label dialog: "Ya? Cakap selepas bunyi." (lihat build).
+      // Tunggu dia habis, kemudian GETAR + TING = mula cakap.
+      await Future<void>.delayed(const Duration(milliseconds: 3500));
       if (!mounted || _closed) return;
       HapticFeedback.heavyImpact(); // isyarat wajib untuk TalkBack, walaupun getaran dimatikan
     } else {
@@ -68,6 +68,11 @@ class _VoiceSheetState extends State<_VoiceSheet> with SingleTickerProviderState
       if (!mounted || _closed) return;
       if (AppSettings.instance.vibrate.value) HapticFeedback.mediumImpact();
     }
+    // Bunyi "ting" dari app sendiri = mula cakap
+    try {
+      await const MethodChannel('irisvision/sound').invokeMethod('beep');
+    } catch (_) {}
+    if (!mounted || _closed) return;
     setState(() => _phase = _Phase.listening);
     final result = await _voice.listen(
       onPartial: (w) {
@@ -159,7 +164,13 @@ class _VoiceSheetState extends State<_VoiceSheet> with SingleTickerProviderState
             const SizedBox(height: 18),
             // TIDAK guna liveRegion: TalkBack yang membaca tajuk semasa mic
             // terbuka akan didengar sebagai arahan.
+            // Label tetap sama semasa "Bersedia" dan "Mendengar", supaya
+            // TalkBack tak membaca tajuk baru selepas bunyi ting.
             Semantics(
+              label: _phase == _Phase.noMic
+                  ? title
+                  : context.tr('Ya? Cakap selepas bunyi.', 'Yes? Speak after the sound.'),
+              excludeSemantics: true,
               child: Text(
                 title,
                 textAlign: TextAlign.center,
