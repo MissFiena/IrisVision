@@ -85,9 +85,14 @@ class VoiceCommandService {
           return null;
         }
 
-        _bmLocale = find('ms');
+        // Senarai telefon selalunya hanya bahasa yang dimuat turun, jadi BM
+        // tiada dalam senarai walaupun Google boleh dengar BM (perlu internet).
+        // Minta BM juga; kalau gagal, listen() guna enjin asal telefon.
+        final bmListed = find('ms');
+        _bmLocale = bmListed ?? 'ms_MY';
         _enLocale = find('en_us') ?? find('en-us') ?? find('en');
-        debugPrint('🎤 STT sedia. BM=$_bmLocale EN=$_enLocale');
+        debugPrint('🎤 STT sedia. BM=$_bmLocale (dalam senarai telefon: ${bmListed != null}) '
+            'EN=$_enLocale');
       }
     } catch (e) {
       debugPrint('⚠️ STT init: $e');
@@ -109,6 +114,7 @@ class VoiceCommandService {
     _cancelRequested = false;
 
     final bm = AppSettings.instance.isBm;
+    var useBm = bm; // jadi false kalau enjin BM tak dapat digunakan
 
     // Android boleh tutup mic sendiri selepas beberapa saat senyap.
     // Kalau pengguna belum bercakap dan masa tunggu masih ada, mic dibuka
@@ -144,7 +150,7 @@ class VoiceCommandService {
           }
         },
         listenOptions: SpeechListenOptions(
-          localeId: bm ? _bmLocale : _enLocale,
+          localeId: bm ? (useBm ? _bmLocale : null) : _enLocale,
           listenFor: remaining + const Duration(seconds: 6),
           pauseFor: remaining,
           partialResults: true,
@@ -160,7 +166,12 @@ class VoiceCommandService {
       if (_cancelRequested || words.trim().isNotEmpty) break;
       // Ralat lain (contoh: internet) tidak akan selesai dengan cuba semula
       const silence = {'error_speech_timeout', 'error_no_match'};
-      if (_lastError != null && !silence.contains(_lastError)) break;
+      if (_lastError != null && !silence.contains(_lastError)) {
+        // Enjin BM gagal (contoh: tiada internet): cuba enjin asal telefon
+        if (!useBm) break;
+        debugPrint('⚠️ Enjin BM gagal ($_lastError), guna enjin asal telefon.');
+        useBm = false;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (_cancelRequested) break;
     }
@@ -172,7 +183,7 @@ class VoiceCommandService {
     }
     final heardList = [words, ...alternates.where((a) => a != words)];
     final p = parseAll(heardList);
-    debugPrint('🎤 "$words" (tekaan: $heardList) -> ${p.action} '
+    debugPrint('🎤 [${bm ? (useBm ? 'BM' : 'asal') : 'EN'}] "$words" (tekaan: $heardList) -> ${p.action} '
         'via ${p.method} "${p.heard}", ${sw.elapsedMilliseconds} ms, final=$finished');
     return VoiceResult(p.action, words, sw.elapsedMilliseconds,
         matchedBy: p.method, heard: p.heard);
