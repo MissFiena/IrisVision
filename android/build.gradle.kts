@@ -24,9 +24,10 @@ tasks.register<Delete>("clean") {
 }
 
 subprojects {
-    val fixNamespace = {
+    val fixPlugin = {
         val androidExt = extensions.findByName("android")
-        if (androidExt != null) {
+        if (androidExt != null && name != "app") {
+            // Plugin lama tiada namespace
             try {
                 val getNamespace = androidExt.javaClass.methods.find { it.name == "getNamespace" }
                 val setNamespace = androidExt.javaClass.methods.find { it.name == "setNamespace" }
@@ -36,16 +37,24 @@ subprojects {
                     }
                 }
             } catch (e: Exception) {
-                // Ignore if method is unavailable
+                println("Namespace gagal untuk $name: ${e.cause ?: e}")
+            }
+            // Plugin lama guna SDK lama -> error "lStar not found" masa release
+            try {
+                androidExt.javaClass.methods
+                    .find { it.name == "setCompileSdk" }
+                    ?.invoke(androidExt, 36)
+            } catch (e: Exception) {
+                println("compileSdk gagal untuk $name: ${e.cause ?: e}")
             }
         }
     }
 
     if (state.executed) {
-        fixNamespace()
+        fixPlugin()
     } else {
         afterEvaluate {
-            fixNamespace()
+            fixPlugin()
         }
     }
 }
