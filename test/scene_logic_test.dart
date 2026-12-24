@@ -79,6 +79,10 @@ void main() {
       final s = Scene.build([obj('pole', c: 0.95), obj('stairs', c: 0.4)], []);
       expect(s.hazard!.label, 'stairs');
     });
+    test('tulisan berulang disebut sekali', () {
+      final s = Scene.build([], [line('Exit', l: 0.2, r: 0.3), line('Exit', l: 0.6, r: 0.7)]);
+      expect(say(s), 'Ada tulisan di hadapan: Exit.');
+    });
     test('teks panjang', () {
       final s = Scene.build([], [
         line('Nota Kuliah 3', t: 0.1, b: 0.14),

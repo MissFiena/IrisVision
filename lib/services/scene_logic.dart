@@ -139,6 +139,13 @@ int _levenshtein(String a, String b) {
   return prev[b.length];
 }
 
+/// Gabung baris, buang yang berulang. Pintu berkembar dengan dua papan
+/// "EXIT" disebut sekali sahaja.
+String _joinUnique(List<LiveTextLine> lines) {
+  final seen = <String>{};
+  return lines.where((l) => seen.add(normText(l.text))).map((l) => l.text).join(' ');
+}
+
 int wordCount(String s) => s.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
 
 /// Susun baris ikut cara membaca: atas -> bawah, kiri -> kanan.
@@ -285,7 +292,7 @@ class Scene {
       for (final e in byOwner.entries)
         TextGroup(
           e.key,
-          e.value.map((l) => l.text).join(' '),
+          _joinUnique(e.value),
           e.key?.position ??
               _positionOf(e.value.map((l) => l.cx).reduce((a, b) => a + b) / e.value.length),
         ),
