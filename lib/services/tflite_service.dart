@@ -10,7 +10,7 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 // ======================= SETTINGS (tukar kat sini je) =======================
 // Model custom IrisVision merged_v3: 5 halangan sendiri + 20 kelas COCO (25 kelas).
 // Susunan kelas MESTI sama dengan campus_labels.txt.
-const String kModelAsset = 'assets/models/irisvision_merged_v3.tflite';
+const String kModelAsset = 'assets/models/irisvision_merged_v3_416.tflite';
 const String kLabelsAsset = 'assets/labels/campus_labels.txt';
 
 const double kConfThreshold = 0.30; // naikkan (0.35/0.40) kalau masih banyak false positive

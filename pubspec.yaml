@@ -30,6 +30,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/models/irisvision_merged_v3.tflite
+    - assets/models/irisvision_merged_v3_416.tflite
     - assets/labels/campus_labels.txt
     - assets/images/logo.png
 
