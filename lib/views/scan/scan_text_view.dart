@@ -16,7 +16,9 @@ import 'scan_result_view.dart';
 /// Untuk pengguna buta: KETIK DI MANA-MANA pada skrin untuk ambil gambar.
 /// Butang besar di bawah juga buat benda yang sama.
 class ScanTextView extends StatefulWidget {
-  const ScanTextView({super.key});
+  /// true = terus ambil gambar bila kamera sedia (dari butang "Baca semua").
+  final bool captureOnOpen;
+  const ScanTextView({super.key, this.captureOnOpen = false});
 
   @override
   State<ScanTextView> createState() => _ScanTextViewState();
@@ -34,6 +36,7 @@ class _ScanTextViewState extends State<ScanTextView> with WidgetsBindingObserver
   bool _permissionDenied = false;
   bool _initializing = false;
   bool _disposed = false;
+  bool _autoCaptured = false;
   String? _error;
 
   @override
@@ -65,7 +68,15 @@ class _ScanTextViewState extends State<ScanTextView> with WidgetsBindingObserver
       if (cams.isEmpty) throw t('Tiada kamera dijumpai pada peranti ini.', 'No camera found on this device.');
       _camera = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
       await _startCamera();
-      _announce(); // beritahu pengguna cara guna skrin ini
+      if (widget.captureOnOpen && !_autoCaptured) {
+        _autoCaptured = true;
+        // beri kamera masa untuk fokus, kemudian tangkap sendiri
+        Future<void>.delayed(const Duration(milliseconds: 1200), () {
+          if (mounted && !_disposed) _capture();
+        });
+      } else {
+        _announce(); // beritahu pengguna cara guna skrin ini
+      }
     } catch (e) {
       debugPrint('❌ Ralat init imbas: $e');
       _safeSetState(() => _error = '${t('Gagal memulakan kamera.', 'Failed to start the camera.')}\n$e');

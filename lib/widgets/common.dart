@@ -135,6 +135,9 @@ class BadgeButton extends StatelessWidget {
   /// supaya TalkBack tak bercakap serentak).
   final VoidCallback? onFocus;
 
+  /// true = butang kuning (tindakan kedua, contoh "Baca semua").
+  final bool highlight;
+
   const BadgeButton({
     super.key,
     required this.label,
@@ -142,6 +145,7 @@ class BadgeButton extends StatelessWidget {
     this.onPressed,
     this.loading = false,
     this.onFocus,
+    this.highlight = false,
   });
 
   @override
@@ -156,7 +160,7 @@ class BadgeButton extends StatelessWidget {
       onTap: enabled ? onPressed : null,
       onDidGainAccessibilityFocus: onFocus,
       child: Material(
-        color: enabled ? p.primary : p.surfaceAlt,
+        color: !enabled ? p.surfaceAlt : (highlight ? p.highlight : p.primary),
         borderRadius: BorderRadius.circular(AppTheme.radius),
         elevation: enabled ? 3 : 0,
         shadowColor: p.primary.withValues(alpha: 0.5),
@@ -181,14 +185,17 @@ class BadgeButton extends StatelessWidget {
                         fontFamily: AppFonts.heading,
                         fontSize: 21,
                         fontWeight: FontWeight.w700,
-                        color: enabled ? p.onPrimary : p.textSecondary,
+                        color: !enabled ? p.textSecondary : (highlight ? p.onHighlight : p.onPrimary),
                       ),
                     ),
                   ),
                   Container(
                     width: 52,
                     height: 52,
-                    decoration: BoxDecoration(color: p.highlight, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(
+                      color: highlight ? Colors.white : p.highlight,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: loading
                         ? Padding(
                             padding: const EdgeInsets.all(14),

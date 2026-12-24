@@ -15,7 +15,7 @@ import '../scan/scan_text_view.dart';
 import '../voice/voice_command_sheet.dart';
 
 /// C4 · Utama.
-/// Skrin belah dua: ATAS = Kesan Objek, BAWAH = Imbas Teks.
+/// Skrin belah dua: ATAS = Kesan Sekitar (objek + tulisan), BAWAH = Imbas Teks.
 /// Pengguna buta cuma perlu ingat "atas objek, bawah teks"; setiap separuh
 /// skrin ialah satu butang yang sangat besar.
 class HomeView extends StatefulWidget {
@@ -38,8 +38,8 @@ class _HomeViewState extends State<HomeView> {
       }
       TtsService.instance.announceScreen(
         context,
-        'Skrin utama. Atas, kesan objek. Bawah, imbas teks.',
-        'Home screen. Top, object detection. Bottom, scan text.',
+        'Skrin utama. Atas, kesan sekitar. Bawah, imbas teks.',
+        'Home screen. Top, surroundings. Bottom, scan text.',
       );
     });
   }
@@ -50,9 +50,9 @@ class _HomeViewState extends State<HomeView> {
   void _firstTimeGuide() {
     AppSettings.instance.tutorialSeen.value = true; // disimpan dalam user_settings
     final msg = t(
-      'Selamat datang ke IrisVision. Atas skrin untuk kesan objek, bawah untuk imbas teks. '
+      'Selamat datang ke IrisVision. Atas skrin untuk kesan sekitar, bawah untuk imbas teks. '
           'Untuk panduan, tekan Bantuan, butang kedua dari kanan di bawah.',
-      'Welcome to IrisVision. Top of the screen detects objects, bottom scans text. '
+      'Welcome to IrisVision. Top of the screen detects your surroundings, bottom scans text. '
           'For a guide, press Help, the second button from the right at the bottom.',
     );
     // TalkBack hidup -> TalkBack yang sebut, selepas dia habis baca skrin
@@ -124,9 +124,9 @@ class _HomeBody extends StatelessWidget {
         tts.announce(_timeBm(), _timeEn());
       case VoiceAction.help:
         tts.announce(
-          'Anda boleh sebut: kesan objek, imbas teks, profil, sejarah, bahasa Inggeris, bahasa Melayu, '
+          'Anda boleh sebut: kesan sekitar, imbas teks, profil, sejarah, bahasa Inggeris, bahasa Melayu, '
               'lebih laju, lebih perlahan, ulang, atau pukul berapa.',
-          'You can say: detect object, scan text, profile, history, English, Malay, '
+          'You can say: surroundings, scan text, profile, history, English, Malay, '
               'faster, slower, repeat, or what time.',
         );
       case VoiceAction.cancelled:
@@ -231,8 +231,8 @@ class _HomeBody extends StatelessWidget {
                   // ---------------- dua kad besar ----------------
                   Expanded(
                     child: _ModeCard(
-                      title: context.tr('Kesan Objek', 'Detect Objects'),
-                      subtitle: context.tr('Kenal apa di depan anda', 'Know what is in front of you'),
+                      title: context.tr('Kesan Sekitar', 'Surroundings'),
+                      subtitle: context.tr('Objek dan tulisan di depan anda', 'Objects and text in front of you'),
                       icon: Icons.center_focus_strong,
                       background: p.primary,
                       foreground: p.onPrimary,

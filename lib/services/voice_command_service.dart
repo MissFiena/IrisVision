@@ -8,7 +8,7 @@ import 'app_settings.dart';
 
 /// Arahan yang app faham.
 enum VoiceAction {
-  detect, // buka Kesan Objek
+  detect, // buka Kesan Sekitar
   scan, // buka Imbas Teks
   profile, // buka Profil
   history, // buka Sejarah
@@ -226,8 +226,8 @@ class VoiceCommandService {
     (VoiceAction.langEn, ['bahasa inggeris', 'bahasa english', 'english', 'inggeris']),
     (VoiceAction.langBm, ['bahasa melayu', 'bahasa malaysia', 'malay', 'melayu']),
     (VoiceAction.faster, ['laju', 'cepat', 'faster', 'speed up']),
-    (VoiceAction.slower, ['perlahan', 'lambat', 'slower', 'slow down']),
-    (VoiceAction.detect, ['kesan objek', 'objek', 'object', 'detect', 'kesan', 'apa depan', 'apa di depan']),
+    (VoiceAction.slower, ['perlahan', 'pelan', 'lambat', 'slower', 'slow down']),
+    (VoiceAction.detect, ['kesan sekitar', 'sekitar', 'surroundings', 'kesan objek', 'objek', 'object', 'detect', 'kesan', 'apa depan', 'apa di depan']),
     (VoiceAction.scan, ['imbas teks', 'imbas', 'teks', 'text', 'scan', 'baca', 'read']),
     (VoiceAction.history, ['sejarah', 'sir jara', 'history', 'rekod']),
     (VoiceAction.profile, ['profil', 'profile', 'tetapan', 'setting', 'settings']),
@@ -235,6 +235,10 @@ class VoiceCommandService {
     (VoiceAction.repeat, ['ulang', 'repeat', 'again']),
     (VoiceAction.help, ['bantuan', 'tolong', 'help', 'arahan', 'command']),
   ];
+
+  /// Perkataan pendek yang terlalu mirip perkataan lain (pelan / papan):
+  /// padanan tepat dan bunyi sahaja, tiada padanan fleksibel.
+  static const Set<String> _noFuzzy = {'pelan'};
 
   /// Skor minimum padanan fleksibel (1.0 = sama sepenuhnya).
   static const double fuzzyThreshold = 0.8;
@@ -285,6 +289,7 @@ class VoiceCommandService {
       for (var ri = 0; ri < _rules.length; ri++) {
         final (action, keys) = _rules[ri];
         for (final k in keys) {
+          if (_noFuzzy.contains(k)) continue;
           final pk = _phonPhrase(k).replaceAll(' ', '');
           if (pk.length < 5) continue; // perkataan pendek: elak salah faham
           for (final c in candidates) {

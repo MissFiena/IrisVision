@@ -4,10 +4,12 @@ import 'package:irisvision/services/voice_command_service.dart';
 void main() {
   group('Arahan tepat', () {
     final cases = {
+      'kesan sekitar': VoiceAction.detect,
       'kesan objek': VoiceAction.detect,
       'imbas teks': VoiceAction.scan,
       'sejarah': VoiceAction.history,
       'perlahan': VoiceAction.slower,
+      'pelan': VoiceAction.slower,
       'laju': VoiceAction.faster,
       'pukul berapa': VoiceAction.time,
       'bantuan': VoiceAction.help,
@@ -43,7 +45,7 @@ void main() {
   group('Bukan arahan (mesti unknown)', () {
     const inputs = [
       'hilang', 'selamat pagi', 'makan nasi', 'saya lapar', 'terima kasih',
-      'bulan', 'pintu', 'jalan', 'kerusi', 'peralatan', 'balang',
+      'bulan', 'pintu', 'jalan', 'kerusi', 'peralatan', 'balang', 'papan',
     ];
     for (final input in inputs) {
       test('"$input"', () => expect(VoiceCommandService.parse(input), VoiceAction.unknown));

@@ -16,8 +16,12 @@ const String kLabelsAsset = 'assets/labels/campus_labels.txt';
 const double kConfThreshold = 0.30; // naikkan (0.35/0.40) kalau masih banyak false positive
 const double kLowThreshold = 0.15; // untuk prompt "sila dekatkan kamera"
 const double kIouThreshold = 0.45;
-const int kMaxDetections = 3; // paling banyak berapa objek dilapor serentak
+const int kMaxDetections = 6; // v2: 6 supaya halangan tak tercicir (yang disebut masih maks 3)
 const int kNumThreads = 4;
+
+/// true = guna pecutan XNNPACK (CPU). Jika telefon tak sokong, app kembali
+/// ke cara biasa secara automatik.
+const bool kUseXnnpack = true;
 const int kSmoothWindow = 5; // label mesti muncul...
 const int kSmoothMinAgreement = 2; // ...sekurang-kurangnya 2 dari 5 frame terakhir
 
@@ -99,6 +103,7 @@ class DetectionResult {
 /// dan terima hasil -> preview kamera tak tersekat.
 class TFLiteService {
   Interpreter? _interpreter;
+  XNNPackDelegate? _xnnpack;
   Isolate? _worker;
   SendPort? _toWorker;
   ReceivePort? _fromWorker;
@@ -117,12 +122,35 @@ class TFLiteService {
 
   bool get isModelLoaded => _isModelLoaded;
 
+  /// Buka model dengan XNNPACK. Gagal -> cuba semula tanpa pecutan.
+  Future<Interpreter> _openInterpreter() async {
+    if (kUseXnnpack) {
+      try {
+        final delegate = XNNPackDelegate(options: XNNPackDelegateOptions(numThreads: kNumThreads));
+        final options = InterpreterOptions()
+          ..threads = kNumThreads
+          ..addDelegate(delegate);
+        final interpreter = await Interpreter.fromAsset(kModelAsset, options: options);
+        interpreter.allocateTensors();
+        _xnnpack = delegate; // mesti hidup selagi interpreter hidup
+        debugPrint('⚡ XNNPACK hidup');
+        return interpreter;
+      } catch (e) {
+        debugPrint('⚠️ XNNPACK tak dapat digunakan, guna CPU biasa: $e');
+      }
+    }
+    final interpreter = await Interpreter.fromAsset(
+      kModelAsset,
+      options: InterpreterOptions()..threads = kNumThreads,
+    );
+    interpreter.allocateTensors();
+    return interpreter;
+  }
+
   Future<void> loadModel() async {
     if (_isModelLoaded) return;
     try {
-      final options = InterpreterOptions()..threads = kNumThreads;
-      final interpreter = await Interpreter.fromAsset(kModelAsset, options: options);
-      interpreter.allocateTensors();
+      final interpreter = await _openInterpreter();
       _interpreter = interpreter;
 
       final List<int> inputShape = interpreter.getInputTensor(0).shape;
@@ -299,6 +327,8 @@ class TFLiteService {
     _fromWorker = null;
     _interpreter?.close();
     _interpreter = null;
+    _xnnpack?.delete(); // selepas interpreter ditutup
+    _xnnpack = null;
   }
 }
 

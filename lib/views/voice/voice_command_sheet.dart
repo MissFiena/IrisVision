@@ -108,7 +108,7 @@ class _VoiceSheetState extends State<_VoiceSheet> with SingleTickerProviderState
     };
     final String hint = _phase == _Phase.noMic
         ? context.tr('Benarkan mikrofon dalam tetapan telefon.', 'Allow the microphone in phone settings.')
-        : context.tr('Contoh: "kesan objek", "imbas teks", "bantuan"', 'Example: "detect object", "scan text", "help"');
+        : context.tr('Contoh: "kesan sekitar", "imbas teks", "bantuan"', 'Example: "surroundings", "scan text", "help"');
 
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),

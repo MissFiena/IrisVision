@@ -34,7 +34,7 @@ class AppSettings {
   /// (TalkBack sendiri sudah membaca skrin).
   final ValueNotifier<bool> autoAnnounce = ValueNotifier(true);
 
-  /// Sebut objek yang dikesan di skrin Kesan Objek.
+  /// Sebut objek yang dikesan di skrin Kesan Sekitar.
   final ValueNotifier<bool> speakDetections = ValueNotifier(true);
 
   /// Simpan teks yang diimbas dalam Sejarah (dalam telefon sahaja).
