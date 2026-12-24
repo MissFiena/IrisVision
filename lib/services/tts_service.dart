@@ -18,7 +18,7 @@ class TtsService {
   final FlutterTts _tts = FlutterTts();
   bool _ready = false;
   bool _bmAvailable = true;
-  TextLang? _currentLang;
+  int _seq = 0; // ayat terbaru sahaja yang boleh bercakap
 
   bool _speaking = false;
   String? _lastText;
@@ -60,9 +60,11 @@ class TtsService {
       _lastText = text;
       _lastLang = l;
     }
+    final seq = ++_seq;
     await _applyLanguage(l);
     // Profil: 0.5x – 1.5x. Android: 0.5 = kelajuan biasa.
     await _tts.setSpeechRate((AppSettings.instance.speechRate.value * 0.5).clamp(0.2, 1.0));
+    if (seq != _seq) return; // ada ayat lebih baru, atau sudah dihentikan
     _speaking = true;
     try {
       await _tts.speak(text);
@@ -139,17 +141,23 @@ class TtsService {
   }
 
   Future<void> stop() async {
+    _seq++;
     try {
       await _tts.stop();
     } catch (_) {}
     _speaking = false;
   }
 
+  /// Tetapkan bahasa SETIAP kali sebelum bercakap. Enjin TTS Android kembali ke
+  /// bahasa asal telefon bila ia disambung semula, jadi bahasa terakhir
+  /// tak boleh dianggap masih sama.
   Future<void> _applyLanguage(TextLang l) async {
-    final target = (l == TextLang.bm && _bmAvailable) ? TextLang.bm : TextLang.en;
-    if (_currentLang == target) return;
-    await _tts.setLanguage(target == TextLang.bm ? 'ms-MY' : 'en-US');
-    _currentLang = target;
+    final bm = l == TextLang.bm && _bmAvailable;
+    for (final code in bm ? const ['ms-MY'] : const ['en-US', 'en-GB']) {
+      final ok = await _tts.setLanguage(code);
+      if (ok == 1 || ok == true) return;
+      debugPrint('⚠️ Suara $code tiada dalam telefon.');
+    }
   }
 
   // ------------------- pengesanan bahasa ringkas -------------------
