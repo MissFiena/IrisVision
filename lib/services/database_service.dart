@@ -83,7 +83,7 @@ class DatabaseService {
   static final DatabaseService instance = DatabaseService._();
 
   static const String _fileName = 'irisvision.db';
-  static const int _version = 4; // v2: tutorial_seen, v3: istilah akademik, v4: label halangan model custom
+  static const int _version = 5; // v2: tutorial_seen, v3: istilah akademik, v4: label halangan, v5: 7 label model 33 kelas
 
   Database? _db;
   bool get isReady => _db != null;
@@ -218,8 +218,8 @@ class DatabaseService {
       _createAcademic(b);
       await b.commit(noResult: true);
     }
-    if (oldVersion < 4) {
-      // model custom merged_v3: tambah label halangan baru (drain, rock, stairs)
+    if (oldVersion < 5) {
+      // v4: drain, rock, stairs. v5: label tambahan model 33 kelas. Yang sedia ada dilangkau.
       final b = db.batch();
       for (final l in _kCampusSeed) {
         b.insert(
@@ -503,6 +503,14 @@ const List<(String, String, String)> _kCampusSeed = [
   ('drain', 'Longkang', 'Drain'),
   ('rock', 'Batu', 'Rock'),
   ('stairs', 'Tangga', 'Stairs'),
+  // tambahan model 33 kelas ('truck' sudah ada dalam senarai COCO)
+  ('tree', 'Pokok', 'Tree'),
+  ('trash bin', 'Tong sampah', 'Trash bin'),
+  ('manhole', 'Penutup manhole', 'Manhole'),
+  ('traffic cone', 'Kon', 'Traffic cone'),
+  ('traffic sign', 'Papan tanda', 'Traffic sign'),
+  ('guard rail', 'Penghadang jalan', 'Guard rail'),
+  ('crosswalk', 'Lintasan pejalan kaki', 'Crosswalk'),
 ];
 
 // ============================ ISTILAH AKADEMIK ============================

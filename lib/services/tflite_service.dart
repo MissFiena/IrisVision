@@ -8,10 +8,22 @@ import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 // ======================= SETTINGS (tukar kat sini je) =======================
-// Model custom IrisVision merged_v3: 5 halangan sendiri + 20 kelas COCO (25 kelas).
-// Susunan kelas MESTI sama dengan campus_labels.txt.
-const String kModelAsset = 'assets/models/irisvision_merged_v3_416.tflite';
-const String kLabelsAsset = 'assets/labels/campus_labels.txt';
+// PILIH MODEL: tukar nombor ini sahaja, kemudian run semula app.
+//   1 = model BARU    YOLOv8n, 33 kelas, input 640
+//   2 = merged_v3     YOLOv8n, 25 kelas, input 640
+//   3 = merged_v3     YOLOv8n, 25 kelas, input 416 (laju, tapi lebih banyak terlepas)
+const int kPilihModel = 1;
+
+const String kModelAsset = kPilihModel == 1
+    ? 'assets/models/irisvision_v2_33_640.tflite'
+    : kPilihModel == 2
+        ? 'assets/models/irisvision_merged_v3.tflite'
+        : 'assets/models/irisvision_merged_v3_416.tflite';
+
+// Susunan kelas dalam fail label MESTI sama dengan model.
+const String kLabelsAsset = kPilihModel == 1
+    ? 'assets/labels/irisvision_33_labels.txt'
+    : 'assets/labels/campus_labels.txt';
 
 const double kConfThreshold = 0.30; // naikkan (0.35/0.40) kalau masih banyak false positive
 const double kLowThreshold = 0.15; // untuk prompt "sila dekatkan kamera"

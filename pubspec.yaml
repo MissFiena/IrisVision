@@ -31,7 +31,9 @@ flutter:
   assets:
     - assets/models/irisvision_merged_v3.tflite
     - assets/models/irisvision_merged_v3_416.tflite
+    - assets/models/irisvision_v2_33_640.tflite
     - assets/labels/campus_labels.txt
+    - assets/labels/irisvision_33_labels.txt
     - assets/images/logo.png
 
   # Lexend (tajuk) + Atkinson Hyperlegible (teks) — direka untuk mudah dibaca,

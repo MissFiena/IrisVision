@@ -1,0 +1,33 @@
+door
+drain
+pole
+rock
+stairs
+person
+bicycle
+car
+motorcycle
+bus
+bench
+cat
+dog
+backpack
+bottle
+chair
+potted plant
+dining table
+laptop
+mouse
+keyboard
+cell phone
+book
+clock
+scissors
+tree
+trash bin
+manhole
+traffic cone
+traffic sign
+guard rail
+truck
+crosswalk
