@@ -70,7 +70,14 @@ class AuthService {
   // --------------------------------------------------------------------------
   Future<AuthResult> signIn({required String email, required String password}) async {
     try {
-      await _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+      final cred = await _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+      // Nama (displayName) kadang-kadang kosong terus selepas log masuk.
+      // Muat semula profil supaya skrin utama dapat nama pengguna.
+      try {
+        await cred.user?.reload();
+      } catch (e) {
+        debugPrint('reload selepas log masuk: $e'); // log masuk tetap berjaya
+      }
       return const AuthResult.success();
     } on FirebaseAuthException catch (e) {
       return AuthResult.failure(_message(e));

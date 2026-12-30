@@ -51,19 +51,24 @@ class _ScanTextViewState extends State<ScanTextView> with WidgetsBindingObserver
   }
 
   // ============================ INIT ============================
-  Future<void> _init() async {
+  /// [ask] = true: minta kebenaran (pop-up). false: semak status sahaja.
+  /// Bila app disambung semula (resumed), JANGAN minta lagi. Jika pengguna sudah
+  /// tekan "Don't allow", request() membuka dan menutup skrin sistem -> resumed
+  /// lagi -> request() lagi, dan skrin berkelip tanpa henti.
+  Future<void> _init({bool ask = true}) async {
     if (_initializing || _disposed) return;
     _initializing = true;
     _safeSetState(() {
       _error = null;
-      _permissionDenied = false;
+      if (ask) _permissionDenied = false;
     });
     try {
-      final status = await Permission.camera.request();
+      final status = ask ? await Permission.camera.request() : await Permission.camera.status;
       if (!status.isGranted) {
         _safeSetState(() => _permissionDenied = true);
         return;
       }
+      _safeSetState(() => _permissionDenied = false);
       final cams = await availableCameras();
       if (cams.isEmpty) throw t('Tiada kamera dijumpai pada peranti ini.', 'No camera found on this device.');
       _camera = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
@@ -140,7 +145,7 @@ class _ScanTextViewState extends State<ScanTextView> with WidgetsBindingObserver
       _stopCamera();
     } else if (state == AppLifecycleState.resumed) {
       if (_permissionDenied || _camera == null) {
-        _init();
+        _init(ask: false);
       } else {
         _startCamera();
       }

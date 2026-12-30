@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../services/app_settings.dart';
@@ -165,7 +166,6 @@ class _HomeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final name = (AuthService.instance.currentUser?.displayName ?? '').trim().split(' ').first;
 
     return Scaffold(
       body: SafeArea(
@@ -182,27 +182,34 @@ class _HomeBody extends StatelessWidget {
                       const AppLogo(size: 48),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Semantics(
-                          header: true,
-                          label: '${_greeting(context)}, ${name.isEmpty ? context.tr('pengguna', 'user') : name}',
-                          excludeSemantics: true,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(_greeting(context), style: TextStyle(fontSize: 15, color: p.textSecondary)),
-                              Text(
-                                name.isEmpty ? context.tr('Hai!', 'Hi!') : name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: AppFonts.heading,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w700,
-                                  color: p.textPrimary,
-                                ),
+                        // dengar perubahan profil: nama keluar sebaik sahaja dimuatkan
+                        child: StreamBuilder<User?>(
+                          stream: AuthService.instance.userChanges(),
+                          builder: (context, _) {
+                            final name = (AuthService.instance.currentUser?.displayName ?? '').trim().split(' ').first;
+                            return Semantics(
+                              header: true,
+                              label: '${_greeting(context)}, ${name.isEmpty ? context.tr('pengguna', 'user') : name}',
+                              excludeSemantics: true,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(_greeting(context), style: TextStyle(fontSize: 15, color: p.textSecondary)),
+                                  Text(
+                                    name.isEmpty ? context.tr('Hai!', 'Hi!') : name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: AppFonts.heading,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w700,
+                                      color: p.textPrimary,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
                       ),
                       const _ReadyPill(),

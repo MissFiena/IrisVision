@@ -78,21 +78,26 @@ class _LiveDetectionViewState extends State<LiveDetectionView> with WidgetsBindi
   }
 
   // ============================ INIT ============================
-  Future<void> _initializeSystem() async {
+  /// [ask] = true: minta kebenaran (pop-up). false: semak status sahaja.
+  /// Bila app disambung semula (resumed), JANGAN minta lagi. Jika pengguna sudah
+  /// tekan "Don't allow", request() membuka dan menutup skrin sistem -> resumed
+  /// lagi -> request() lagi, dan skrin berkelip tanpa henti.
+  Future<void> _initializeSystem({bool ask = true}) async {
     // dialog kebenaran pun trigger inactive->resumed, jadi elak init berganda
     if (_initializing || _disposed) return;
     _initializing = true;
     _safeSetState(() {
       _errorMessage = null;
-      _permissionDenied = false;
+      if (ask) _permissionDenied = false;
     });
 
     try {
-      final cameraStatus = await Permission.camera.request();
+      final cameraStatus = ask ? await Permission.camera.request() : await Permission.camera.status;
       if (!cameraStatus.isGranted) {
         _safeSetState(() => _permissionDenied = true);
         return;
       }
+      _safeSetState(() => _permissionDenied = false);
 
       if (!_tfLiteService.isModelLoaded) {
         await _tfLiteService.loadModel();
@@ -205,7 +210,7 @@ class _LiveDetectionViewState extends State<LiveDetectionView> with WidgetsBindi
     } else if (state == AppLifecycleState.resumed) {
       if (_permissionDenied || _camera == null) {
         // user mungkin baru balik dari Tetapan selepas bagi kebenaran
-        if (!_initializing && !_starting) _initializeSystem();
+        if (!_initializing && !_starting) _initializeSystem(ask: false);
       } else {
         _startCamera();
       }
