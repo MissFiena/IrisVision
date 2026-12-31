@@ -18,6 +18,11 @@ Future<VoiceResult?> showVoiceCommandSheet(BuildContext context) {
   );
 }
 
+/// false = guna bunyi mula dari enjin suara Google sahaja.
+/// true  = app mainkan "ting" sendiri. Hidupkan jika telefon tiada bunyi Google
+/// (bunyi itu pernah hilang pada 22 Dis 2026).
+const bool kAppStartSound = false;
+
 enum _Phase { prompt, listening, noMic }
 
 const _cancelled = VoiceResult(VoiceAction.cancelled, '', 0);
@@ -68,10 +73,12 @@ class _VoiceSheetState extends State<_VoiceSheet> with SingleTickerProviderState
       if (!mounted || _closed) return;
       if (AppSettings.instance.vibrate.value) HapticFeedback.mediumImpact();
     }
-    // Bunyi "ting" dari app sendiri = mula cakap
-    try {
-      await const MethodChannel('irisvision/sound').invokeMethod('beep');
-    } catch (_) {}
+    // Bunyi "ting" dari app sendiri (lihat kAppStartSound)
+    if (kAppStartSound) {
+      try {
+        await const MethodChannel('irisvision/sound').invokeMethod('beep');
+      } catch (_) {}
+    }
     if (!mounted || _closed) return;
     setState(() => _phase = _Phase.listening);
     final result = await _voice.listen(

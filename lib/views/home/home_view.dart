@@ -39,8 +39,8 @@ class _HomeViewState extends State<HomeView> {
       }
       TtsService.instance.announceScreen(
         context,
-        'Skrin utama. Atas, kesan sekitar. Bawah, imbas teks.',
-        'Home screen. Top, surroundings. Bottom, scan text.',
+        'Skrin utama.',
+        'Home screen.',
       );
     });
   }
@@ -226,8 +226,8 @@ class _HomeBody extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            context.tr('Semua diproses dalam telefon. Tiada internet diperlukan.',
-                                'Everything runs on your phone. No internet needed.'),
+                            context.tr('Kesan Sekitar dan Imbas Teks berfungsi tanpa internet.',
+                                'Surroundings and Scan Text work without internet.'),
                             style: TextStyle(fontSize: 15, color: p.textSecondary),
                           ),
                         ),
@@ -293,7 +293,7 @@ class _ReadyPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     return Semantics(
-      label: context.tr('Status: sedia, berfungsi tanpa internet', 'Status: ready, works offline'),
+      label: context.tr('Status: sedia', 'Status: ready'),
       excludeSemantics: true,
       child: Container(
         height: 44,

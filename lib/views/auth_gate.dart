@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/app_settings.dart';
 import '../services/auth_service.dart';
-import '../services/lang.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'auth/verify_email_view.dart';
@@ -96,7 +95,9 @@ class SplashView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Semantics(
-        label: context.tr('IrisVision sedang dibuka', 'IrisVision is opening'),
+        // Bahasa pilihan pengguna belum dimuatkan masa ni, jadi sebut nama app sahaja
+        label: 'IrisVision',
+        excludeSemantics: true,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
